@@ -1,0 +1,22 @@
+# 构建产物
+src-tauri/target/
+
+# 依赖目录（前端没有构建步骤，这里只是兜底）
+node_modules/
+
+# 调试截图
+*.bmp
+*.log
+
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 本地临时数据
+.edge-tmp/
+.workbuddy/
+
+# Tauri 构建时自动生成的 schema
+src-tauri/gen/schemas/

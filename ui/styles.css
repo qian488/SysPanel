@@ -1,0 +1,417 @@
+/* ============================================================
+   Panel · 极简柔和系统监控浮窗
+   所有颜色来自 themes.js 注入的 CSS 变量，换主题无需改这里
+   ============================================================ */
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI",
+    "PingFang SC", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+  color: var(--text);
+}
+
+.shell {
+  height: 100%;
+  padding: 10px;
+}
+
+.panel {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 18px 16px;
+  border-radius: 22px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+  /* 透明窗口下 backdrop-filter 采样不到桌面，但保留以便未来开启模糊玻璃 */
+  backdrop-filter: blur(24px) saturate(1.3);
+}
+
+/* 顶部柔光：让磨砂面板有轻微体积感 */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--panel-sheen) 0%, transparent 42%);
+  pointer-events: none;
+}
+
+.drag-zone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 78px;
+  z-index: 1;
+}
+
+/* ---------------- 顶部 ---------------- */
+
+.top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-right: 52px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-live);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-live) 16%, transparent);
+  transition: opacity 0.4s ease;
+  flex: none;
+}
+
+.dot.idle {
+  opacity: 0.35;
+}
+
+.name {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.clock {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+  letter-spacing: 0.02em;
+}
+
+.sub {
+  position: relative;
+  z-index: 2;
+  margin-top: 4px;
+  display: flex;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--text-3);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sub .sep {
+  opacity: 0.55;
+}
+
+#host {
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------------- 区块 ---------------- */
+
+.block {
+  position: relative;
+  z-index: 2;
+  margin-top: 14px;
+}
+
+.block-cpu {
+  margin-top: 16px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text-2) 72%, var(--text-3));
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--text);
+}
+
+.value b {
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.value i {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.value.small b {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+/* CPU 走势图 */
+.spark-wrap {
+  position: relative;
+  height: 56px;
+  margin-top: 7px;
+  margin-left: -2px;
+  margin-right: -2px;
+}
+
+#spark {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 进度条 */
+.bar {
+  position: relative;
+  height: 6px;
+  margin-top: 9px;
+  border-radius: 99px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    color-mix(in srgb, var(--accent) 62%, #ffffff)
+  );
+  transition: width 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 7px;
+  font-size: 10.5px;
+  color: var(--text-3);
+  letter-spacing: 0.01em;
+}
+
+.ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-right {
+  flex: none;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+/* ---------------- 网络 ---------------- */
+
+.block-net {
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.net {
+  display: flex;
+  gap: 18px;
+  padding-top: 6px;
+}
+
+.net-item {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.net-item b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.net-item i {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--text-3);
+  letter-spacing: 0.02em;
+}
+
+.arrow {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  align-self: center;
+  flex: none;
+}
+
+.arrow.up {
+  stroke: var(--c-net);
+}
+
+.arrow.down {
+  stroke: var(--c-cpu);
+}
+
+/* ---------------- 工具按钮 ---------------- */
+
+.tools {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  display: flex;
+  gap: 1px;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.panel:hover .tools {
+  opacity: 1;
+}
+
+.tool {
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: default;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.tool:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.tool svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+#pin svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+#pin.off {
+  color: var(--text-3);
+}
+
+#pin.off svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+#pin.on {
+  color: var(--accent, var(--c-cpu));
+}
+
+#close:hover {
+  color: #e2635f;
+  background: color-mix(in srgb, #e2635f 12%, transparent);
+}
+
+/* 收起后露在屏幕边缘的把手，提示这里可以唤出 */
+.handle {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--c-cpu);
+  border-radius: 99px;
+  transition: opacity 0.25s ease;
+  z-index: 60;
+}
+
+body.docked-right .handle {
+  left: 2px;
+  top: 50%;
+  width: 3px;
+  height: 54px;
+  transform: translateY(-50%);
+  opacity: 0.5;
+}
+
+body.docked-left .handle {
+  right: 2px;
+  top: 50%;
+  width: 3px;
+  height: 54px;
+  transform: translateY(-50%);
+  opacity: 0.5;
+}
+
+body.docked-top .handle {
+  bottom: 2px;
+  left: 50%;
+  height: 3px;
+  width: 54px;
+  transform: translateX(-50%);
+  opacity: 0.5;
+}
+
+body.docked-bottom .handle {
+  top: 2px;
+  left: 50%;
+  height: 3px;
+  width: 54px;
+  transform: translateX(-50%);
+  opacity: 0.5;
+}
