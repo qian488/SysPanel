@@ -10,7 +10,7 @@
 
 ## 直接使用
 
-从 [Releases](https://github.com/qian488/SysPanel/releases) 或仓库根目录下载 `Panel.exe`，双击即可，无需安装。首次启动会贴到屏幕右侧中间。
+直接下载仓库根目录的 `Panel.exe`，双击即可，无需安装。首次启动会贴到屏幕右侧中间。
 
 | 操作 | 说明 |
 | --- | --- |
